@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nai Shop — Book World</title>
+<link rel="stylesheet" href="style.css">
+<style>
+/* ── NAVBAR ── */
+.navbar {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(250,247,242,0.95); backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 max(1.5rem, 5vw);
+  height: 64px; display: flex; align-items: center; justify-content: space-between;
+}
+.nav-brand {
+  font-family: 'Playfair Display', serif; font-size: 1.5rem;
+  font-weight: 700; color: var(--ink); text-decoration: none;
+  display: flex; align-items: center; gap: 8px;
+}
+.nav-brand span { color: var(--amber); }
+.nav-links { display: flex; align-items: center; gap: 6px; }
+.nav-links a {
+  font-size: 0.9rem; color: var(--ink-2); padding: 6px 12px;
+  border-radius: var(--r-sm); text-decoration: none; font-weight: 500;
+  transition: all 0.15s;
+}
+.nav-links a:hover, .nav-links a.active { background: var(--paper-2); color: var(--ink); }
+.cart-btn {
+  position: relative; display: flex; align-items: center; gap: 6px;
+  background: var(--amber); color: #fff;
+  padding: 8px 16px; border-radius: var(--r-md);
+  font-size: 0.88rem; font-weight: 500; border: none; cursor: pointer;
+  font-family: 'DM Sans', sans-serif; transition: background 0.15s;
+}
+.cart-btn:hover { background: var(--amber-dark); }
+.cart-count {
+  position: absolute; top: -6px; right: -6px;
+  background: var(--red); color: #fff;
+  font-size: 0.7rem; font-weight: 700;
+  width: 18px; height: 18px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+}
+.cart-count.hidden { display: none; }
+
+/* ── HERO ── */
+.hero {
+  background: linear-gradient(135deg, var(--ink) 0%, #2d2010 100%);
+  color: var(--paper); padding: 5rem max(1.5rem, 5vw);
+  position: relative; overflow: hidden;
+}
+.hero::before {
+  content: ''; position: absolute; inset: 0;
+  background-image: radial-gradient(circle at 70% 50%, rgba(200,132,42,0.15) 0%, transparent 60%);
+}
+.hero-inner { position: relative; max-width: 1100px; margin: 0 auto; }
+.hero h1 { color: var(--paper); line-height: 1.1; max-width: 600px; }
+.hero h1 em { font-style: italic; color: var(--amber); }
+.hero p { color: rgba(250,247,242,0.7); margin: 1.25rem 0 2rem; font-size: 1.1rem; max-width: 480px; }
+.hero-search {
+  display: flex; gap: 0; max-width: 500px;
+  background: #fff; border-radius: var(--r-md);
+  border: 2px solid var(--amber); overflow: hidden;
+}
+.hero-search input {
+  flex: 1; padding: 13px 16px;
+  border: none; font-family: 'DM Sans',sans-serif; font-size: 0.95rem;
+  background: transparent; color: var(--ink); outline: none;
+}
+.hero-search input::placeholder { color: var(--ink-4); }
+.hero-search button {
+  padding: 0 20px; background: var(--amber); border: none;
+  color: #fff; font-size: 1.1rem; cursor: pointer; transition: background 0.15s;
+}
+.hero-search button:hover { background: var(--amber-dark); }
+
+/* ── MAIN LAYOUT ── */
+.main-container { max-width: 1200px; margin: 0 auto; padding: 2.5rem max(1.5rem, 5vw); }
+.store-layout { display: grid; grid-template-columns: 220px 1fr; gap: 2.5rem; }
+
+/* ── SIDEBAR ── */
+.sidebar h4 { margin-bottom: 1rem; color: var(--ink); }
+.filter-section { margin-bottom: 2rem; }
+.filter-section h5 {
+  font-size: 0.78rem; font-weight: 600; color: var(--ink-3);
+  text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.75rem;
+  font-family: 'DM Sans', sans-serif;
+}
+.genre-list { list-style: none; display: flex; flex-direction: column; gap: 2px; }
+.genre-list li button {
+  width: 100%; text-align: left; padding: 7px 10px;
+  background: none; border: none; cursor: pointer;
+  font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+  color: var(--ink-2); border-radius: var(--r-sm); transition: all 0.15s;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.genre-list li button:hover, .genre-list li button.active {
+  background: var(--amber-light); color: var(--amber-dark);
+}
+.genre-list li button .count {
+  font-size: 0.75rem; color: var(--ink-4);
+}
+.price-range { display: flex; flex-direction: column; gap: 8px; }
+.price-inputs { display: flex; gap: 8px; }
+.price-inputs input {
+  width: 0; flex: 1; padding: 7px 10px; border: 1.5px solid var(--border-strong);
+  border-radius: var(--r-sm); font-family: 'DM Sans',sans-serif; font-size: 0.85rem;
+  color: var(--ink); background: var(--paper);
+}
+.price-inputs input:focus { outline: none; border-color: var(--amber); }
+.sort-select {
+  width: 100%; padding: 8px 10px; border: 1.5px solid var(--border-strong);
+  border-radius: var(--r-sm); background: var(--paper);
+  font-family: 'DM Sans',sans-serif; font-size: 0.88rem; color: var(--ink);
+  cursor: pointer;
+}
+.sort-select:focus { outline: none; border-color: var(--amber); }
+.mobile-filter-btn {
+  display: none; width: 100%; padding: 10px;
+  background: var(--paper-2); border: 1px solid var(--border);
+  border-radius: var(--r-md); font-family: 'DM Sans',sans-serif;
+  font-size: 0.9rem; cursor: pointer; color: var(--ink-2);
+  margin-bottom: 1rem;
+}
+
+/* ── BOOKS GRID ── */
+.books-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1.5rem; gap: 1rem; flex-wrap: wrap;
+}
+.books-count { font-size: 0.9rem; color: var(--ink-3); }
+.view-toggle { display: flex; gap: 4px; }
+.view-btn {
+  padding: 6px 10px; background: none; border: 1px solid var(--border);
+  border-radius: var(--r-sm); cursor: pointer; color: var(--ink-3); font-size: 1rem;
+}
+.view-btn.active { background: var(--amber-light); border-color: var(--amber); color: var(--amber-dark); }
+
+.books-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 1.25rem;
+}
+.books-grid.list-view { grid-template-columns: 1fr; }
+
+/* ── BOOK CARD ── */
+.book-card {
+  background: #fff; border-radius: var(--r-lg); border: 1px solid var(--border);
+  overflow: hidden; cursor: pointer; transition: all 0.2s ease;
+  display: flex; flex-direction: column;
+}
+.book-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); border-color: var(--border-strong); }
+.book-cover {
+  position: relative; padding-top: 140%; overflow: hidden; background: var(--paper-2);
+}
+.book-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.book-cover-placeholder {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 8px;
+  background: linear-gradient(135deg, var(--paper-2), var(--paper-3));
+  padding: 1rem;
+}
+.book-cover-placeholder .title-text {
+  font-family: 'Playfair Display', serif; font-size: 0.85rem; font-weight: 600;
+  color: var(--ink-2); text-align: center; line-height: 1.3;
+}
+.book-cover-placeholder .author-text {
+  font-size: 0.72rem; color: var(--ink-4); text-align: center;
+}
+.book-badge {
+  position: absolute; top: 8px; left: 8px;
+  background: var(--amber); color: #fff;
+  font-size: 0.68rem; font-weight: 700; padding: 3px 8px;
+  border-radius: 999px; letter-spacing: 0.03em;
+}
+.out-of-stock-overlay {
+  position: absolute; inset: 0; background: rgba(26,18,8,0.5);
+  display: flex; align-items: center; justify-content: center;
+}
+.out-of-stock-overlay span {
+  background: var(--red); color: #fff; font-size: 0.75rem; font-weight: 600;
+  padding: 4px 12px; border-radius: 999px;
+}
+.book-info { padding: 0.9rem; flex: 1; display: flex; flex-direction: column; }
+.book-title {
+  font-family: 'Playfair Display', serif; font-size: 0.95rem; font-weight: 600;
+  color: var(--ink); line-height: 1.3; margin-bottom: 4px;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.book-author { font-size: 0.8rem; color: var(--ink-3); margin-bottom: 8px; }
+.book-meta { display: flex; align-items: center; justify-content: space-between; margin-top: auto; flex-wrap: wrap; gap: 6px; }
+.book-price { font-size: 1.05rem; font-weight: 600; color: var(--amber-dark); }
+.book-stars { font-size: 0.8rem; color: var(--amber); }
+
+/* List view adjustments */
+.books-grid.list-view .book-card { flex-direction: row; }
+.books-grid.list-view .book-cover { width: 100px; min-width: 100px; padding-top: 0; height: 140px; }
+.books-grid.list-view .book-cover img { position: static; height: 100%; object-fit: cover; }
+.books-grid.list-view .book-cover-placeholder { position: static; height: 100%; }
+.books-grid.list-view .book-info { padding: 1rem 1.2rem; }
+.books-grid.list-view .book-title { font-size: 1.05rem; -webkit-line-clamp: 3; }
+
+/* ── EMPTY STATE ── */
+.empty-state {
+  grid-column: 1 / -1; text-align: center; padding: 4rem 2rem;
+  color: var(--ink-3);
+}
+.empty-state .icon { font-size: 3rem; margin-bottom: 1rem; }
+.empty-state h3 { font-family: 'Playfair Display',serif; color: var(--ink-2); }
+
+/* ── BOOK DETAIL MODAL ── */
+.book-detail-grid {
+  display: grid; grid-template-columns: 160px 1fr; gap: 1.5rem; align-items: start;
+}
+.book-detail-cover {
+  border-radius: var(--r-md); overflow: hidden;
+  aspect-ratio: 0.7; background: var(--paper-2);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1rem;
+}
+.book-detail-cover img { width: 100%; height: 100%; object-fit: cover; }
+.book-detail-info .price-big { font-size: 1.8rem; font-weight: 700; color: var(--amber-dark); }
+.book-detail-desc { font-size: 0.9rem; line-height: 1.65; color: var(--ink-2); margin: 1rem 0; }
+.add-to-cart-btn {
+  width: 100%; padding: 12px; background: var(--amber); color: #fff;
+  border: none; border-radius: var(--r-md); font-family: 'DM Sans',sans-serif;
+  font-size: 1rem; font-weight: 600; cursor: pointer; transition: background 0.15s;
+  margin-top: 0.75rem;
+}
+.add-to-cart-btn:hover { background: var(--amber-dark); }
+.add-to-cart-btn:disabled { background: var(--ink-4); cursor: not-allowed; }
+.qty-selector {
+  display: flex; align-items: center; gap: 0; border: 1.5px solid var(--border-strong);
+  border-radius: var(--r-md); overflow: hidden; width: fit-content;
+}
+.qty-btn {
+  padding: 8px 14px; background: var(--paper-2); border: none;
+  cursor: pointer; font-size: 1.1rem; color: var(--ink-2); transition: background 0.15s;
+  font-family: 'DM Sans',sans-serif;
+}
+.qty-btn:hover { background: var(--paper-3); }
+.qty-val { padding: 8px 16px; font-weight: 500; font-size: 0.95rem; min-width: 40px; text-align: center; }
+
+/* ── CART PANEL ── */
+.cart-overlay {
+  position: fixed; inset: 0; z-index: 500;
+  background: rgba(26,18,8,0.45); opacity: 0; pointer-events: none; transition: opacity 0.25s;
+}
+.cart-overlay.open { opacity: 1; pointer-events: all; }
+.cart-panel {
+  position: fixed; top: 0; right: 0; bottom: 0; width: 100%; max-width: 420px;
+  background: var(--paper); box-shadow: var(--shadow-lg);
+  display: flex; flex-direction: column; z-index: 501;
+  transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+.cart-overlay.open .cart-panel { transform: translateX(0); }
+.cart-header {
+  padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.cart-header h3 { font-family: 'Playfair Display',serif; }
+.cart-close { background: none; border: none; font-size: 1.3rem; cursor: pointer; color: var(--ink-3); padding: 4px; }
+.cart-items { flex: 1; overflow-y: auto; padding: 1rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
+.cart-item {
+  display: flex; gap: 12px; padding: 1rem; background: #fff;
+  border-radius: var(--r-md); border: 1px solid var(--border);
+}
+.cart-item-cover {
+  width: 56px; min-width: 56px; border-radius: var(--r-sm); overflow: hidden;
+  background: var(--paper-2); aspect-ratio: 0.7;
+  display: flex; align-items: center; justify-content: center;
+}
+.cart-item-cover img { width: 100%; height: 100%; object-fit: cover; }
+.cart-item-info { flex: 1; }
+.cart-item-title { font-size: 0.88rem; font-weight: 600; color: var(--ink); line-height: 1.3; }
+.cart-item-author { font-size: 0.78rem; color: var(--ink-3); margin: 2px 0 8px; }
+.cart-item-actions { display: flex; align-items: center; justify-content: space-between; }
+.cart-item-price { font-weight: 600; color: var(--amber-dark); font-size: 0.95rem; }
+.remove-btn { background: none; border: none; cursor: pointer; color: var(--ink-4); font-size: 0.9rem; padding: 3px 6px; border-radius: 4px; transition: all 0.15s; font-family:'DM Sans',sans-serif; }
+.remove-btn:hover { color: var(--red); background: var(--red-light); }
+.cart-qty-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.cart-qty-btn { padding: 3px 10px; background: var(--paper-2); border: 1px solid var(--border); border-radius: 4px; cursor: pointer; font-size: 0.9rem; }
+.cart-qty-val { font-size: 0.88rem; font-weight: 500; min-width: 20px; text-align: center; }
+
+.cart-empty { text-align: center; padding: 3rem 1rem; color: var(--ink-3); }
+.cart-empty .icon { font-size: 2.5rem; margin-bottom: 1rem; }
+.cart-footer {
+  padding: 1.25rem 1.5rem; border-top: 1px solid var(--border); background: #fff;
+}
+.cart-totals { margin-bottom: 1rem; }
+.cart-total-row {
+  display: flex; justify-content: space-between; font-size: 0.9rem; padding: 4px 0; color: var(--ink-2);
+}
+.cart-total-row.grand { font-size: 1.1rem; font-weight: 600; color: var(--ink); border-top: 1px solid var(--border); padding-top: 10px; margin-top: 6px; }
+.checkout-btn {
+  width: 100%; padding: 14px; background: var(--ink); color: var(--paper);
+  border: none; border-radius: var(--r-md); font-family:'DM Sans',sans-serif;
+  font-size: 1rem; font-weight: 600; cursor: pointer; transition: background 0.15s;
+}
+.checkout-btn:hover { background: var(--ink-2); }
+
+/* ── FOOTER ── */
+footer {
+  background: var(--ink); color: rgba(250,247,242,0.6);
+  padding: 3rem max(1.5rem, 5vw) 2rem;
+  margin-top: 4rem;
+}
+.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 2rem; max-width: 1200px; margin: 0 auto 2rem; }
+footer h5 { color: var(--paper); font-family: 'Playfair Display',serif; margin-bottom: 0.75rem; font-size: 1rem; }
+footer ul { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+footer ul li a { color: rgba(250,247,242,0.6); font-size: 0.88rem; text-decoration: none; }
+footer ul li a:hover { color: var(--amber); }
+.footer-brand { font-family: 'Playfair Display',serif; font-size: 1.4rem; color: var(--paper); margin-bottom: 0.75rem; }
+.footer-brand span { color: var(--amber); }
+.footer-bottom { border-top: 1px solid rgba(250,247,242,0.1); padding-top: 1.5rem; text-align: center; font-size: 0.82rem; max-width: 1200px; margin: 0 auto; }
+
+/* ── CHECKOUT FORM ── */
+.checkout-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  .store-layout { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .sidebar.open { display: block; }
+  .mobile-filter-btn { display: flex; align-items: center; gap: 8px; justify-content: center; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .hero { padding: 3rem 1.25rem; }
+  .books-grid { grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 1rem; }
+  .books-grid.list-view .book-cover { width: 80px; min-width: 80px; height: 112px; }
+  .book-detail-grid { grid-template-columns: 1fr; }
+  .book-detail-cover { max-width: 160px; margin: 0 auto; }
+  .footer-grid { grid-template-columns: 1fr; }
+  .checkout-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container"></div>
+
+<!-- CART OVERLAY & PANEL -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart(event)">
+  <div class="cart-panel">
+    <div class="cart-header">
+      <h3>Your Cart</h3>
+      <button class="cart-close" onclick="toggleCart()">&times;</button>
+    </div>
+    <div class="cart-items" id="cartItems">
+      <div class="cart-empty">
+        <div class="icon">🛒</div>
+        <p>Your cart is empty.<br>Browse our collection!</p>
+      </div>
+    </div>
+    <div class="cart-footer" id="cartFooter" style="display:none;">
+      <div class="cart-totals">
+        <div class="cart-total-row"><span>Subtotal</span><span id="cartSubtotal">$0.00</span></div>
+        <div class="cart-total-row"><span>Shipping</span><span id="cartShipping">$0.00</span></div>
+        <div class="cart-total-row grand"><span>Total</span><span id="cartTotal">$0.00</span></div>
+      </div>
+      <button class="checkout-btn" onclick="openCheckout()">Proceed to Checkout →</button>
+    </div>
+  </div>
+</div>
+
+<!-- BOOK DETAIL MODAL -->
+<div class="modal-overlay" id="bookModal">
+  <div class="modal" style="max-width:600px;">
+    <div class="modal-header">
+      <h3 id="modalTitle">Book Details</h3>
+      <button class="btn btn-ghost btn-icon btn-sm" onclick="closeModal('bookModal')" style="font-size:1.2rem;">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="book-detail-grid" id="bookDetailContent"></div>
+    </div>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-overlay" id="checkoutModal">
+  <div class="modal" style="max-width:580px;">
+    <div class="modal-header">
+      <h3>Checkout</h3>
+      <button class="btn btn-ghost btn-icon btn-sm" onclick="closeModal('checkoutModal')" style="font-size:1.2rem;">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div id="checkoutStep1">
+        <p class="text-muted text-small mb-2">Shipping Information</p>
+        <div class="checkout-grid">
+          <div class="form-group">
+            <label class="form-label">First Name *</label>
+            <input class="form-control" id="co_fname" placeholder="Jane" oninput="clearErr('co_fname')">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last Name *</label>
+            <input class="form-control" id="co_lname" placeholder="Doe" oninput="clearErr('co_lname')">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email *</label>
+          <input class="form-control" id="co_email" type="email" placeholder="jane@example.com" oninput="clearErr('co_email')">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Address *</label>
+          <input class="form-control" id="co_address" placeholder="123 Main St" oninput="clearErr('co_address')">
+        </div>
+        <div class="checkout-grid">
+          <div class="form-group">
+            <label class="form-label">City *</label>
+            <input class="form-control" id="co_city" placeholder="New York" oninput="clearErr('co_city')">
+          </div>
+          <div class="form-group">
+            <label class="form-label">ZIP Code *</label>
+            <input class="form-control" id="co_zip" placeholder="10001" oninput="clearErr('co_zip')">
+          </div>
+        </div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:1rem 0;">
+        <p class="text-muted text-small mb-2">Payment Details</p>
+        <div class="form-group">
+          <label class="form-label">Card Number *</label>
+          <input class="form-control" id="co_card" placeholder="•••• •••• •••• ••••" maxlength="19" oninput="formatCard(this);clearErr('co_card')">
+        </div>
+        <div class="checkout-grid">
+          <div class="form-group">
+            <label class="form-label">Expiry *</label>
+            <input class="form-control" id="co_expiry" placeholder="MM/YY" maxlength="5" oninput="formatExpiry(this);clearErr('co_expiry')">
+          </div>
+          <div class="form-group">
+            <label class="form-label">CVV *</label>
+            <input class="form-control" id="co_cvv" placeholder="•••" maxlength="3" oninput="clearErr('co_cvv')">
+          </div>
+        </div>
+      </div>
+      <div id="checkoutStep2" class="hidden" style="text-align:center;padding:2rem 0;">
+        <div style="font-size:3rem;margin-bottom:1rem;">🎉</div>
+        <h2 style="color:var(--green);font-family:'Playfair Display',serif;">Order Placed!</h2>
+        <p class="mt-2 text-muted">Thank you for your purchase. A confirmation has been sent to your email.</p>
+        <div id="orderSummaryBox" class="mt-3" style="background:var(--paper-2);border-radius:var(--r-md);padding:1rem;text-align:left;"></div>
+      </div>
+    </div>
+    <div class="modal-footer" id="checkoutFooter">
+      <button class="btn btn-outline" onclick="closeModal('checkoutModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitCheckout()">Place Order →</button>
+    </div>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a href="#" class="nav-brand">Nai Shop <span>&mdash;</span> Book World</a>
+  <div class="nav-links hide-mobile">
+    <a href="#" class="active">Home</a>
+    <a href="#books">Browse</a>
+    <a href="admin.html" style="color:var(--ink-3);font-size:0.82rem;">Admin ↗</a>
+  </div>
+  <button class="cart-btn" onclick="toggleCart()">
+    🛒 Cart
+    <span class="cart-count hidden" id="cartBadge">0</span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <h1>Where Every Page<br>Tells a <em>Story</em></h1>
+    <p>Discover thousands of books across every genre. From timeless classics to modern bestsellers — your next great read awaits.</p>
+    <div class="hero-search">
+      <input type="text" id="heroSearch" placeholder="Search by title, author, or genre…" oninput="handleHeroSearch(this.value)" onkeydown="if(event.key==='Enter')applySearch()">
+      <button onclick="applySearch()" title="Search">🔍</button>
+    </div>
+  </div>
+</section>
+
+<!-- STORE -->
+<main class="main-container" id="books">
+  <div class="store-layout">
+    <!-- SIDEBAR -->
+    <aside>
+      <button class="mobile-filter-btn" onclick="toggleSidebar()">⚙ Filters &amp; Sort</button>
+      <div class="sidebar" id="sidebarPanel">
+        <div class="filter-section">
+          <h5>Sort By</h5>
+          <select class="sort-select" id="sortSelect" onchange="applyFilters()">
+            <option value="default">Featured</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="rating">Top Rated</option>
+            <option value="title">Title A–Z</option>
+            <option value="newest">Newest</option>
+          </select>
+        </div>
+        <div class="filter-section">
+          <h5>Genre</h5>
+          <ul class="genre-list" id="genreList"></ul>
+        </div>
+        <div class="filter-section">
+          <h5>Price Range</h5>
+          <div class="price-range">
+            <div class="price-inputs">
+              <input type="number" id="priceMin" placeholder="Min" min="0" onchange="applyFilters()">
+              <input type="number" id="priceMax" placeholder="Max" min="0" onchange="applyFilters()">
+            </div>
+            <button class="btn btn-outline btn-sm w-full" onclick="applyFilters()">Apply</button>
+          </div>
+        </div>
+        <div class="filter-section">
+          <h5>Rating</h5>
+          <ul class="genre-list" id="ratingList"></ul>
+        </div>
+        <button class="btn btn-ghost btn-sm w-full" onclick="clearFilters()">✕ Clear All Filters</button>
+      </div>
+    </aside>
+
+    <!-- BOOKS SECTION -->
+    <section>
+      <div class="books-header">
+        <div class="books-count" id="booksCount">Loading…</div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <div class="view-toggle">
+            <button class="view-btn active" id="gridViewBtn" onclick="setView('grid')" title="Grid view">⊞</button>
+            <button class="view-btn" id="listViewBtn" onclick="setView('list')" title="List view">≡</button>
+          </div>
+        </div>
+      </div>
+      <div class="books-grid" id="booksGrid"></div>
+    </section>
+  </div>
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand">Nai Shop <span>&mdash;</span> Book World</div>
+      <p style="font-size:0.88rem;max-width:260px;line-height:1.6;">
+        Your neighborhood bookstore, reimagined for the digital age. Curated selections, expert recommendations.
+      </p>
+    </div>
+    <div>
+      <h5>Browse</h5>
+      <ul>
+        <li><a href="#">New Arrivals</a></li>
+        <li><a href="#">Bestsellers</a></li>
+        <li><a href="#">Fiction</a></li>
+        <li><a href="#">Non-Fiction</a></li>
+      </ul>
+    </div>
+    <div>
+      <h5>Help</h5>
+      <ul>
+        <li><a href="#">Shipping Policy</a></li>
+        <li><a href="#">Returns</a></li>
+        <li><a href="#">Contact Us</a></li>
+        <li><a href="admin.html">Admin Login</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; 2025 Nai Shop — Book World. All rights reserved. Built for Assignment S2.</p>
+  </div>
+</footer>
+
+<script>
+// ═══════════════════════════════
+// DATA STORE
+// ═══════════════════════════════
+const DEFAULT_BOOKS = [
+  { id:1, title:"The Midnight Library", author:"Matt Haig", genre:"Fiction", price:14.99, rating:4.5, stock:12, description:"A dazzling novel about all the choices that go into a life well lived. Nora Plumbs finds herself in a library between life and death, able to try out alternate versions of her life.", cover:"https://covers.openlibrary.org/b/id/10909258-L.jpg", badge:"Bestseller", year:2020 },
+  { id:2, title:"Atomic Habits", author:"James Clear", genre:"Self-Help", price:18.99, rating:4.8, stock:8, description:"An easy and proven way to build good habits and break bad ones. Clear distills the most fundamental information about habit formation.", cover:"https://covers.openlibrary.org/b/id/10521270-L.jpg", badge:"Top Pick", year:2018 },
+  { id:3, title:"Dune", author:"Frank Herbert", genre:"Sci-Fi", price:12.99, rating:4.7, stock:5, description:"Set in the distant future amidst a feudal interstellar society, Dune tells the story of young Paul Atreides as his family takes stewardship of the desert planet Arrakis.", cover:"https://covers.openlibrary.org/b/id/8228888-L.jpg", badge:"Classic", year:1965 },
+  { id:4, title:"The Great Gatsby", author:"F. Scott Fitzgerald", genre:"Classics", price:9.99, rating:4.1, stock:20, description:"A novel that critiques the American Dream through the opulent yet hollow world of Jay Gatsby and his obsession with Daisy Buchanan in 1920s New York.", cover:"https://covers.openlibrary.org/b/id/7898642-L.jpg", badge:"", year:1925 },
+  { id:5, title:"Educated", author:"Tara Westover", genre:"Memoir", price:16.99, rating:4.6, stock:7, description:"A memoir about a young woman who grows up in the mountains of Idaho, kept out of school by her survivalist family, yet manages to earn a PhD from Cambridge University.", cover:"https://covers.openlibrary.org/b/id/8739161-L.jpg", badge:"Award Winner", year:2018 },
+  { id:6, title:"Project Hail Mary", author:"Andy Weir", genre:"Sci-Fi", price:15.99, rating:4.9, stock:0, description:"A lone astronaut must save the Earth from disaster. Ryland Grace wakes up millions of miles from home, with no memory of how he got there or what his mission is.", cover:"https://covers.openlibrary.org/b/id/12008088-L.jpg", badge:"Hot 🔥", year:2021 },
+  { id:7, title:"The Psychology of Money", author:"Morgan Housel", genre:"Finance", price:17.99, rating:4.7, stock:15, description:"Timeless lessons on wealth, greed, and happiness. Explores how people think about money and why financial success is less about what you know and more about how you behave.", cover:"https://covers.openlibrary.org/b/id/10975487-L.jpg", badge:"", year:2020 },
+  { id:8, title:"Normal People", author:"Sally Rooney", genre:"Fiction", price:13.49, rating:4.0, stock:10, description:"A story of mutual fascination, friendship, and love between Connell and Marianne from a small-town west of Ireland to Trinity College in Dublin.", cover:"https://covers.openlibrary.org/b/id/9261151-L.jpg", badge:"", year:2018 },
+  { id:9, title:"Sapiens", author:"Yuval Noah Harari", genre:"History", price:19.99, rating:4.4, stock:3, description:"A brief history of humankind—from the Stone Age to Silicon Age—exploring how Homo sapiens came to dominate Earth.", cover:"https://covers.openlibrary.org/b/id/8739150-L.jpg", badge:"Bestseller", year:2011 },
+  { id:10, title:"The Alchemist", author:"Paulo Coelho", genre:"Fiction", price:11.99, rating:4.3, stock:25, description:"A mystical story of Santiago, an Andalusian shepherd boy who yearns to travel in search of a worldly treasure, discovering instead the treasures within.", cover:"https://covers.openlibrary.org/b/id/8231701-L.jpg", badge:"Classic", year:1988 },
+  { id:11, title:"Thinking, Fast and Slow", author:"Daniel Kahneman", genre:"Psychology", price:16.49, rating:4.5, stock:9, description:"Drawing on decades of research, Kahneman takes us on a groundbreaking tour of the mind, explaining the two systems that drive the way we think.", cover:"https://covers.openlibrary.org/b/id/8591748-L.jpg", badge:"", year:2011 },
+  { id:12, title:"The Name of the Wind", author:"Patrick Rothfuss", genre:"Fantasy", price:14.49, rating:4.6, stock:6, description:"A tale told in Kvothe's own voice — this is the story of a magically gifted young man who grows to be the most notorious wizard his world has ever seen.", cover:"https://covers.openlibrary.org/b/id/8353349-L.jpg", badge:"", year:2007 },
+];
+
+function getBooks() {
+  try { const b = JSON.parse(localStorage.getItem('folio_books')); return Array.isArray(b) && b.length ? b : DEFAULT_BOOKS; }
+  catch { return DEFAULT_BOOKS; }
+}
+function saveOrders(orders) { localStorage.setItem('folio_orders', JSON.stringify(orders)); }
+function getOrders() { try { return JSON.parse(localStorage.getItem('folio_orders')) || []; } catch { return []; } }
+
+// Cart
+let cart = JSON.parse(localStorage.getItem('folio_cart') || '[]');
+function saveCart() { localStorage.setItem('folio_cart', JSON.stringify(cart)); updateCartUI(); }
+
+// ═══════════════════════════════
+// FILTERS & SEARCH
+// ═══════════════════════════════
+let activeGenre = 'all', activeRating = 0, searchQuery = '';
+
+function handleHeroSearch(v) { searchQuery = v.trim().toLowerCase(); }
+function applySearch() { searchQuery = document.getElementById('heroSearch').value.trim().toLowerCase(); applyFilters(); document.getElementById('books').scrollIntoView({behavior:'smooth'}); }
+
+function applyFilters() {
+  let books = getBooks();
+  const sort = document.getElementById('sortSelect').value;
+  const priceMin = parseFloat(document.getElementById('priceMin').value) || 0;
+  const priceMax = parseFloat(document.getElementById('priceMax').value) || Infinity;
+  if (searchQuery) books = books.filter(b => b.title.toLowerCase().includes(searchQuery) || b.author.toLowerCase().includes(searchQuery) || b.genre.toLowerCase().includes(searchQuery));
+  if (activeGenre !== 'all') books = books.filter(b => b.genre === activeGenre);
+  if (activeRating > 0) books = books.filter(b => b.rating >= activeRating);
+  books = books.filter(b => b.price >= priceMin && b.price <= priceMax);
+  if (sort === 'price-asc') books.sort((a,b) => a.price - b.price);
+  else if (sort === 'price-desc') books.sort((a,b) => b.price - a.price);
+  else if (sort === 'rating') books.sort((a,b) => b.rating - a.rating);
+  else if (sort === 'title') books.sort((a,b) => a.title.localeCompare(b.title));
+  else if (sort === 'newest') books.sort((a,b) => b.year - a.year);
+  renderBooks(books);
+}
+
+function clearFilters() {
+  activeGenre = 'all'; activeRating = 0; searchQuery = '';
+  document.getElementById('heroSearch').value = '';
+  document.getElementById('priceMin').value = '';
+  document.getElementById('priceMax').value = '';
+  document.getElementById('sortSelect').value = 'default';
+  document.querySelectorAll('.genre-list li button').forEach(b => b.classList.remove('active'));
+  renderGenreList(); renderRatingList(); applyFilters();
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebarPanel').classList.toggle('open');
+}
+
+// ═══════════════════════════════
+// RENDER
+// ═══════════════════════════════
+let currentView = 'grid';
+function setView(v) {
+  currentView = v;
+  const grid = document.getElementById('booksGrid');
+  grid.className = 'books-grid' + (v === 'list' ? ' list-view' : '');
+  document.getElementById('gridViewBtn').classList.toggle('active', v === 'grid');
+  document.getElementById('listViewBtn').classList.toggle('active', v === 'list');
+}
+
+function stars(r) {
+  const full = Math.floor(r), half = (r % 1 >= 0.5);
+  return '★'.repeat(full) + (half ? '½' : '') + '☆'.repeat(5 - full - (half ? 1 : 0));
+}
+
+function coverHtml(book, cls='') {
+  if (book.cover) return `<img src="${book.cover}" alt="${book.title}" loading="lazy">`;
+  const colors = ['#e8d5b5','#d5e8d5','#d5d5e8','#e8d5d5','#d5e8e8','#e8e8d5'];
+  const bg = colors[book.id % colors.length];
+  return `<div class="book-cover-placeholder" style="background:${bg};">
+    <div class="title-text">${book.title}</div>
+    <div class="author-text">— ${book.author}</div>
+  </div>`;
+}
+
+function renderBooks(books) {
+  const grid = document.getElementById('booksGrid');
+  document.getElementById('booksCount').textContent = `${books.length} book${books.length !== 1 ? 's' : ''} found`;
+  if (!books.length) {
+    grid.innerHTML = `<div class="empty-state"><div class="icon">📚</div><h3>No books found</h3><p class="mt-1">Try adjusting your search or filters.</p></div>`;
+    return;
+  }
+  grid.innerHTML = books.map(b => `
+    <div class="book-card" onclick="openBookDetail(${b.id})">
+      <div class="book-cover">
+        ${coverHtml(b)}
+        ${b.badge ? `<span class="book-badge">${b.badge}</span>` : ''}
+        ${b.stock === 0 ? `<div class="out-of-stock-overlay"><span>Out of Stock</span></div>` : ''}
+      </div>
+      <div class="book-info">
+        <div class="book-title">${b.title}</div>
+        <div class="book-author">${b.author}</div>
+        <div class="book-meta">
+          <div class="book-price">$${b.price.toFixed(2)}</div>
+          <div class="book-stars" title="${b.rating}">${stars(b.rating)}</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderGenreList() {
+  const books = getBooks();
+  const genres = ['all', ...new Set(books.map(b => b.genre).sort())];
+  document.getElementById('genreList').innerHTML = genres.map(g => {
+    const cnt = g === 'all' ? books.length : books.filter(b => b.genre === g).length;
+    return `<li><button class="${g === activeGenre ? 'active' : ''}" onclick="selectGenre('${g}')">${g === 'all' ? 'All Books' : g}<span class="count">${cnt}</span></button></li>`;
+  }).join('');
+}
+
+function renderRatingList() {
+  document.getElementById('ratingList').innerHTML = [4,3,2].map(r => `
+    <li><button class="${activeRating === r ? 'active' : ''}" onclick="selectRating(${r})">
+      <span style="color:var(--amber)">★</span> ${r}+ Stars
+    </button></li>
+  `).join('');
+}
+
+function selectGenre(g) {
+  activeGenre = g;
+  document.querySelectorAll('#genreList li button').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  applyFilters();
+}
+function selectRating(r) {
+  activeRating = activeRating === r ? 0 : r;
+  renderRatingList(); applyFilters();
+}
+
+// ═══════════════════════════════
+// BOOK DETAIL
+// ═══════════════════════════════
+let detailQty = 1, currentBook = null;
+
+function openBookDetail(id) {
+  const book = getBooks().find(b => b.id === id);
+  if (!book) return;
+  currentBook = book; detailQty = 1;
+  document.getElementById('modalTitle').textContent = book.title;
+  document.getElementById('bookDetailContent').innerHTML = `
+    <div class="book-detail-cover">${coverHtml(book)}</div>
+    <div class="book-detail-info">
+      <div><span class="badge badge-amber">${book.genre}</span>${book.badge ? ` <span class="badge badge-gray">${book.badge}</span>` : ''}</div>
+      <p class="text-muted text-small mt-1">${book.author} · ${book.year}</p>
+      <div class="price-big mt-1">$${book.price.toFixed(2)}</div>
+      <div class="stars mt-1">${stars(book.rating)} <span class="text-muted" style="font-size:0.82rem;">(${book.rating})</span></div>
+      <p class="book-detail-desc">${book.description}</p>
+      <p class="text-small" style="color:${book.stock > 0 ? 'var(--green)' : 'var(--red)'}; font-weight:500;">
+        ${book.stock > 5 ? '✓ In Stock' : book.stock > 0 ? `⚠ Only ${book.stock} left!` : '✗ Out of Stock'}
+      </p>
+      ${book.stock > 0 ? `
+        <div class="flex-center gap-1 mt-2">
+          <div class="qty-selector">
+            <button class="qty-btn" onclick="changeQty(-1)">−</button>
+            <div class="qty-val" id="detailQty">1</div>
+            <button class="qty-btn" onclick="changeQty(1)">+</button>
+          </div>
+          <button class="add-to-cart-btn" style="margin-top:0;flex:1;" onclick="addToCart(${book.id})">Add to Cart</button>
+        </div>
+      ` : `<button class="add-to-cart-btn" disabled style="margin-top:0.75rem;">Out of Stock</button>`}
+    </div>
+  `;
+  document.getElementById('bookModal').classList.add('open');
+}
+
+function changeQty(d) {
+  if (!currentBook) return;
+  detailQty = Math.max(1, Math.min(currentBook.stock, detailQty + d));
+  document.getElementById('detailQty').textContent = detailQty;
+}
+
+// ═══════════════════════════════
+// CART
+// ═══════════════════════════════
+function addToCart(id, qty = detailQty) {
+  const book = getBooks().find(b => b.id === id);
+  if (!book || book.stock === 0) return;
+  const existing = cart.find(i => i.id === id);
+  if (existing) { existing.qty = Math.min(existing.qty + qty, book.stock); }
+  else { cart.push({ id, qty }); }
+  saveCart(); closeModal('bookModal');
+  showToast(`"${book.title}" added to cart!`, 'success');
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(i => i.id !== id); saveCart();
+}
+
+function updateCartQty(id, d) {
+  const books = getBooks();
+  const item = cart.find(i => i.id === id);
+  const book = books.find(b => b.id === id);
+  if (!item) return;
+  item.qty = Math.max(1, Math.min(book.stock, item.qty + d));
+  if (item.qty <= 0) removeFromCart(id); else saveCart();
+}
+
+function toggleCart() {
+  document.getElementById('cartOverlay').classList.toggle('open');
+}
+function closeCart(e) {
+  if (e.target === document.getElementById('cartOverlay')) toggleCart();
+}
+
+function updateCartUI() {
+  const books = getBooks();
+  const totalItems = cart.reduce((s, i) => s + i.qty, 0);
+  const badge = document.getElementById('cartBadge');
+  badge.textContent = totalItems;
+  badge.classList.toggle('hidden', totalItems === 0);
+  const itemsEl = document.getElementById('cartItems');
+  const footerEl = document.getElementById('cartFooter');
+  if (cart.length === 0) {
+    itemsEl.innerHTML = `<div class="cart-empty"><div class="icon">🛒</div><p>Your cart is empty.<br>Browse our collection!</p></div>`;
+    footerEl.style.display = 'none'; return;
+  }
+  footerEl.style.display = 'block';
+  let subtotal = 0;
+  itemsEl.innerHTML = cart.map(item => {
+    const book = books.find(b => b.id === item.id);
+    if (!book) return '';
+    const lineTotal = book.price * item.qty;
+    subtotal += lineTotal;
+    return `<div class="cart-item">
+      <div class="cart-item-cover">${coverHtml(book)}</div>
+      <div class="cart-item-info">
+        <div class="cart-item-title">${book.title}</div>
+        <div class="cart-item-author">${book.author}</div>
+        <div class="cart-item-actions">
+          <div class="cart-qty-row">
+            <button class="cart-qty-btn" onclick="updateCartQty(${book.id},-1)">−</button>
+            <span class="cart-qty-val">${item.qty}</span>
+            <button class="cart-qty-btn" onclick="updateCartQty(${book.id},1)">+</button>
+          </div>
+          <div class="cart-item-price">$${lineTotal.toFixed(2)}</div>
+          <button class="remove-btn" onclick="removeFromCart(${book.id})">✕</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  const shipping = subtotal > 35 ? 0 : 4.99;
+  document.getElementById('cartSubtotal').textContent = `$${subtotal.toFixed(2)}`;
+  document.getElementById('cartShipping').textContent = shipping === 0 ? 'FREE' : `$${shipping.toFixed(2)}`;
+  document.getElementById('cartTotal').textContent = `$${(subtotal + shipping).toFixed(2)}`;
+}
+
+// ═══════════════════════════════
+// CHECKOUT
+// ═══════════════════════════════
+function openCheckout() {
+  if (cart.length === 0) { showToast('Your cart is empty!', 'error'); return; }
+  document.getElementById('checkoutStep1').classList.remove('hidden');
+  document.getElementById('checkoutStep2').classList.add('hidden');
+  document.getElementById('checkoutFooter').style.display = 'flex';
+  closeCart({ target: null });
+  document.getElementById('checkoutModal').classList.add('open');
+}
+
+function formatCard(el) {
+  let v = el.value.replace(/\D/g,'').substring(0,16);
+  el.value = v.replace(/(.{4})/g,'$1 ').trim();
+}
+function formatExpiry(el) {
+  let v = el.value.replace(/\D/g,'').substring(0,4);
+  if (v.length > 2) v = v.slice(0,2) + '/' + v.slice(2);
+  el.value = v;
+}
+function clearErr(id) { document.getElementById(id).style.borderColor = ''; }
+function fieldErr(id) { const el = document.getElementById(id); el.style.borderColor = 'var(--red)'; el.focus(); return false; }
+
+function submitCheckout() {
+  const fname = document.getElementById('co_fname').value.trim();
+  const lname = document.getElementById('co_lname').value.trim();
+  const email = document.getElementById('co_email').value.trim();
+  const address = document.getElementById('co_address').value.trim();
+  const city = document.getElementById('co_city').value.trim();
+  const zip = document.getElementById('co_zip').value.trim();
+  const card = document.getElementById('co_card').value.replace(/\s/g,'');
+  const expiry = document.getElementById('co_expiry').value;
+  const cvv = document.getElementById('co_cvv').value;
+
+  if (!fname) return fieldErr('co_fname');
+  if (!lname) return fieldErr('co_lname');
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fieldErr('co_email');
+  if (!address) return fieldErr('co_address');
+  if (!city) return fieldErr('co_city');
+  if (!zip || !/^\d{4,10}$/.test(zip)) return fieldErr('co_zip');
+  if (card.length < 16) return fieldErr('co_card');
+  if (!/^\d{2}\/\d{2}$/.test(expiry)) return fieldErr('co_expiry');
+  if (cvv.length < 3) return fieldErr('co_cvv');
+
+  const books = getBooks();
+  const items = cart.map(i => {
+    const b = books.find(x => x.id === i.id);
+    return { bookId: i.id, title: b.title, author: b.author, price: b.price, qty: i.qty };
+  });
+  const subtotal = items.reduce((s,i) => s + i.price * i.qty, 0);
+  const shipping = subtotal > 35 ? 0 : 4.99;
+  const order = {
+    id: 'ORD-' + Date.now(),
+    date: new Date().toISOString(),
+    customer: `${fname} ${lname}`,
+    email, address: `${address}, ${city} ${zip}`,
+    items, subtotal, shipping, total: subtotal + shipping,
+    status: 'Pending'
+  };
+  const orders = getOrders(); orders.push(order); saveOrders(orders);
+
+  // Clear cart
+  cart = []; saveCart();
+
+  document.getElementById('orderSummaryBox').innerHTML = `
+    <p style="font-size:0.82rem;color:var(--ink-3);margin-bottom:6px;">Order ID: <strong>${order.id}</strong></p>
+    ${items.map(i => `<div style="display:flex;justify-content:space-between;font-size:0.88rem;padding:3px 0;"><span>${i.title} × ${i.qty}</span><span>$${(i.price*i.qty).toFixed(2)}</span></div>`).join('')}
+    <div style="display:flex;justify-content:space-between;font-weight:600;border-top:1px solid var(--border);margin-top:8px;padding-top:8px;font-size:0.95rem;"><span>Total</span><span>$${order.total.toFixed(2)}</span></div>
+  `;
+  document.getElementById('checkoutStep1').classList.add('hidden');
+  document.getElementById('checkoutStep2').classList.remove('hidden');
+  document.getElementById('checkoutFooter').style.display = 'none';
+}
+
+// ═══════════════════════════════
+// MODAL
+// ═══════════════════════════════
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+// ═══════════════════════════════
+// TOAST
+// ═══════════════════════════════
+function showToast(msg, type='') {
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.textContent = msg;
+  document.getElementById('toast-container').appendChild(t);
+  setTimeout(() => { t.style.animation = 'fadeOut 0.3s forwards'; setTimeout(() => t.remove(), 300); }, 2500);
+}
+
+// ═══════════════════════════════
+// INIT
+// ═══════════════════════════════
+function init() {
+  // Reset if stored books are missing cover URLs (upgrade from old version)
+  try {
+    const stored = JSON.parse(localStorage.getItem('folio_books'));
+    if (!stored || !stored.length || stored.every(b => !b.cover)) {
+      localStorage.setItem('folio_books', JSON.stringify(DEFAULT_BOOKS));
+    }
+  } catch { localStorage.setItem('folio_books', JSON.stringify(DEFAULT_BOOKS)); }
+  renderGenreList(); renderRatingList(); applyFilters(); updateCartUI();
+}
+init();
+</script>
+</body>
+</html>
